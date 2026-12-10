@@ -1,0 +1,6 @@
+{
+  "name": "OptoAssess — Visual Assessment Prototype",
+  "description": "Interactive clinical visual assessment suite for myopic young adults featuring Visual Crowding, Flanker Interference, and Visual Perceptual Skills tests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

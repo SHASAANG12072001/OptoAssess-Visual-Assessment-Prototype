@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Researcher-Developed Computer-Based VPS Assessment (48-Item Protocol)</title>
+  <style>
+    :root { --bg: #F5F5F5; --surface: #FFFFFF; --ink: #111111; --muted: #555555; --border: #CCCCCC; --accent: #1F4E78; --accent-soft: #EBF2F7; --ok: #1E6B3B; --err: #9E2A2B; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .hud { display: flex; align-items: center; gap: 18px; font-size: 13px; color: var(--muted); }
+    .hud strong { color: var(--ink); }
+    .btn { background: var(--accent); color: #FFFFFF; border: none; border-radius: 6px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn:hover { opacity: 0.92; }
+    .btn.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+    .timer-bar-wrap { height: 4px; width: 100%; background: #E2E2E2; }
+    .timer-bar { height: 100%; width: 100%; background: var(--accent); transition: width 0.1s linear; }
+    .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; max-width: 860px; width: 100%; padding: 28px 32px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .panel h2 { margin-top: 0; font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 18px 0; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: var(--surface); color: var(--ink); }
+    .domain-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
+    .pill { padding: 5px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+    .fixation { font-size: 48px; font-weight: 400; color: var(--ink); user-select: none; }
+    .trial-canvas { width: 100%; max-width: 980px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .trial-meta { width: 100%; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 0 8px; }
+    .practice-badge { background: #FFF3CD; color: #664D03; border: 1px solid #FFECB5; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; }
+    .target-box { width: 220px; height: 220px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+    .options-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; }
+    .option-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .option-card { width: 180px; height: 180px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: transform 0.08s ease, border-color 0.12s ease; }
+    .option-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .option-key { font-size: 14px; font-weight: 600; color: var(--muted); }
+    .feedback-banner { font-size: 15px; font-weight: 700; padding: 8px 18px; border-radius: 6px; }
+    .feedback-ok { background: #E6F4EA; color: var(--ok); }
+    .feedback-err { background: #FCE8E6; color: var(--err); }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #EFEFEF; font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .note-box { background: #F8FAFC; border: 1px solid #DCE4EC; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Researcher-Developed Computer-Based VPS Assessment</div>
+      <div class="brand-sub">Full 48-Item Four-Domain Protocol (12 Scored Items/Domain · Easy / Moderate / Hard)</div>
+    </div>
+    <div class="hud">
+      <span id="hud-participant">Participant: <strong>—</strong></span>
+      <span id="hud-progress">Progress: <strong>0 / 0</strong></span>
+      <button class="btn secondary" id="btn-abort" onclick="resetToSetup()">Restart</button>
+    </div>
+  </header>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar" style="width: 100%;"></div></div>
+  <main class="stage" id="stage"></main>
+  <script>
+    const STIM_STYLE = `<style>.stim { fill: none; stroke: #111111; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .stim-hatch { fill: url(#hatchPattern); stroke: #111111; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .stim-solid { fill: #111111; stroke: #111111; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .dot { fill: #111111; }</style><defs><pattern id="hatchPattern" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#111111" stroke-width="1.8" /></pattern></defs>`;
+    function svgBox(size, inner) { const c = size / 2; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">${STIM_STYLE}<g transform="translate(${c},${c})">${inner}</g></svg>`; }
+    function mulberry32(seed) { let a = seed >>> 0; return function() { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function ptsStr(pts) { return pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" "); }
+    function tierForIndex(i) { return i < 4 ? "EASY" : (i < 8 ? "MODERATE" : "HARD"); }
+    function arrangeOptions(correctSvg, distractors, targetSlot) { const slots = [null, null, null, null]; slots[targetSlot - 1] = { svg: correctSvg, errorType: null }; let dIdx = 0; for (let s = 0; s < 4; s++) { if (!slots[s]) slots[s] = distractors[dIdx++]; } return slots; }
+    function makePolygon(rng, sides, rMin, rMax) { const pts = []; for (let k = 0; k < sides; k++) { const baseAngle = (2 * Math.PI * k) / sides - Math.PI / 2; const jitterAngle = baseAngle + (rng() - 0.5) * (0.38 / sides * 4); const rad = rMin + rng() * (rMax - rMin); pts.push([Math.cos(jitterAngle) * rad, Math.sin(jitterAngle) * rad]); } return pts; }
+
+    function buildVisualDiscrimination() {
+      const rng = mulberry32(101); const items = [];
+      function createVdTrial(trialType, itemId, tier, targetSlot) {
+        const sides = tier === "EASY" ? 4 : (tier === "MODERATE" ? 5 : 7); const pts = makePolygon(rng, sides, 24, 38);
+        const p0 = pts[0], pMid = pts[Math.floor(sides / 2)], pAlt = pts[(Math.floor(sides / 2) + 1) % sides];
+        const dotX = (p0[0] + pAlt[0]) * 0.32, dotY = (p0[1] + pAlt[1]) * 0.32;
+        const shiftMag = tier === "EASY" ? 13 : (tier === "MODERATE" ? 8 : 5), angleShift = tier === "EASY" ? 11 : (tier === "MODERATE" ? 7.5 : 4.5);
+        const extraChord = tier === "HARD" ? `<line class="stim" x1="${pts[1][0].toFixed(1)}" y1="${pts[1][1].toFixed(1)}" x2="${pts[sides - 2][0].toFixed(1)}" y2="${pts[sides - 2][1].toFixed(1)}" />` : "";
+        const baseInner = `<polygon class="stim" points="${ptsStr(pts)}" /><line class="stim" x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${pMid[0].toFixed(1)}" y2="${pMid[1].toFixed(1)}" />${extraChord}<circle class="dot" cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4" />`;
+        const distA = `<polygon class="stim" points="${ptsStr(pts)}" /><line class="stim" x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${pMid[0].toFixed(1)}" y2="${pMid[1].toFixed(1)}" />${extraChord}<circle class="dot" cx="${(dotX + shiftMag).toFixed(1)}" cy="${(dotY - shiftMag).toFixed(1)}" r="4" />`;
+        const last = pts[pts.length - 1], gapRatio = tier === "EASY" ? 0.65 : (tier === "MODERATE" ? 0.74 : 0.82);
+        const gapPt = [p0[0] + (last[0] - p0[0]) * gapRatio, p0[1] + (last[1] - p0[1]) * gapRatio];
+        const distB = `<polyline class="stim" points="${ptsStr(pts)} ${gapPt[0].toFixed(1)},${gapPt[1].toFixed(1)}" /><line class="stim" x1="${p0[0].toFixed(1)}" y1="${p0[1].toFixed(1)}" x2="${pMid[0].toFixed(1)}" y2="${pMid[1].toFixed(1)}" />${extraChord}<circle class="dot" cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4" />`;
+        const ptsC = pts.map((p, idx) => idx === 1 ? [p[0] + angleShift, p[1] - angleShift * 0.6] : p);
+        const distC = `<polygon class="stim" points="${ptsStr(ptsC)}" /><line class="stim" x1="${ptsC[0][0].toFixed(1)}" y1="${ptsC[0][1].toFixed(1)}" x2="${ptsC[Math.floor(sides / 2)][0].toFixed(1)}" y2="${ptsC[Math.floor(sides / 2)][1].toFixed(1)}" />${extraChord}<circle class="dot" cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4" />`;
+        return { domain_code: "VD", domain_name: "Visual Discrimination", trial_type: trialType, item_id: itemId, difficulty_tier: tier, target_position: targetSlot, prompt: "Select the option that matches the target figure exactly.", target: svgBox(160, baseInner), options: arrangeOptions(svgBox(140, baseInner), [{ svg: svgBox(140, distA), errorType: "INTERNAL_DETAIL" }, { svg: svgBox(140, distB), errorType: "CONTOUR_GAP" }, { svg: svgBox(140, distC), errorType: "ANGLE_PROPORTION_SHIFT" }], targetSlot) };
+      }
+      for (let p = 0; p < 3; p++) items.push(createVdTrial("PRACTICE", `VD_P${p + 1}`, "EASY", (p % 4) + 1));
+      for (let i = 0; i < 12; i++) items.push(createVdTrial("SCORED", `VD_${String(i + 1).padStart(2, "0")}`, tierForIndex(i), ((i * 3 + 1) % 4) + 1));
+      return items;
+    }
+
+    function buildFigureGround() {
+      const rng = mulberry32(202); const items = [];
+      function buildClutter(tier) {
+        let lines = ""; const polyCount = tier === "EASY" ? 2 : (tier === "MODERATE" ? 3 : 4);
+        for (let p = 0; p < polyCount; p++) lines += `<polygon class="stim" points="${ptsStr(makePolygon(rng, 5, 36, 62))}" />`;
+        const hatchCount = tier === "EASY" ? 3 : (tier === "MODERATE" ? 6 : 10);
+        for (let h = 0; h < hatchCount; h++) { const y = -58 + (116 * h) / Math.max(1, hatchCount - 1); lines += `<line class="stim" x1="-64" y1="${y.toFixed(1)}" x2="64" y2="${y.toFixed(1)}" />`; }
+        if (tier !== "EASY") lines += `<line class="stim" x1="-55" y1="-60" x2="55" y2="60" /><line class="stim" x1="55" y1="-60" x2="-55" y2="60" />`;
+        if (tier === "HARD") lines += `<circle class="stim" cx="0" cy="0" r="44" /><line class="stim" x1="-22" y1="-64" x2="-22" y2="64" /><line class="stim" x1="22" y1="-64" x2="22" y2="64" />`;
+        return lines;
+      }
+      function createFgTrial(trialType, itemId, tier, targetSlot) {
+        const sides = tier === "EASY" ? 4 : (tier === "MODERATE" ? 5 : 6); const tPts = makePolygon(rng, sides, 22, 34); const clutter = buildClutter(tier);
+        const targetInner = `<polygon class="stim" points="${ptsStr(tPts)}" />`;
+        const correctInner = `${clutter}<polygon class="stim" points="${ptsStr(tPts)}" />`;
+        const distA = `${clutter}<polyline class="stim" points="${ptsStr(tPts.slice(0, sides - 1))}" />`;
+        const distB = `${clutter}<polygon class="stim" points="${ptsStr(tPts.map((p, idx) => idx === 1 ? [p[0] * 0.35, p[1] * 0.35] : p))}" />`;
+        const distC = `${clutter}<polygon class="stim" points="${ptsStr(tPts.map(p => [-p[0], p[1]]))}" />`;
+        return { domain_code: "FG", domain_name: "Figure-Ground Perception", trial_type: trialType, item_id: itemId, difficulty_tier: tier, target_position: targetSlot, prompt: "Locate the exact unrotated target contour embedded within the background pattern.", target: svgBox(160, targetInner), options: arrangeOptions(svgBox(140, correctInner), [{ svg: svgBox(140, distA), errorType: "INCOMPLETE_CONTOUR" }, { svg: svgBox(140, distB), errorType: "DECOY_VERTEX" }, { svg: svgBox(140, distC), errorType: "CHIRAL_DECOY" }], targetSlot) };
+      }
+      for (let p = 0; p < 3; p++) items.push(createFgTrial("PRACTICE", `FG_P${p + 1}`, "EASY", ((p + 1) % 4) + 1));
+      for (let i = 0; i < 12; i++) items.push(createFgTrial("SCORED", `FG_${String(i + 1).padStart(2, "0")}`, tierForIndex(i), ((i * 3 + 2) % 4) + 1));
+      return items;
+    }
+
+    function buildFormConstancy() {
+      const rng = mulberry32(303); const items = [];
+      function createFcTrial(trialType, itemId, tier, targetSlot) {
+        const basePts = [[-24, -28], [14 + Math.round((rng() - 0.5) * 10), -28], [14, -6], [32, -6 + Math.round((rng() - 0.5) * 8)], [32, 24], [-8, 24], [-24, 8]];
+        let angle = 90, scale = 1.25, fillClass = "stim";
+        if (tier === "EASY") { angle = rng() > 0.5 ? 90 : 180; scale = rng() > 0.5 ? 0.72 : 1.32; }
+        else if (tier === "MODERATE") { const angles = [45, 135, 225, 315]; angle = angles[Math.floor(rng() * angles.length)]; scale = rng() > 0.5 ? 0.78 : 1.25; }
+        else { angle = 30 + Math.floor(rng() * 10) * 30; scale = rng() > 0.5 ? 0.80 : 1.22; fillClass = rng() > 0.5 ? "stim-hatch" : "stim-solid"; }
+        const targetInner = `<polygon class="stim" points="${ptsStr(basePts)}" />`;
+        const correctInner = `<g transform="rotate(${angle}) scale(${scale})"><polygon class="${fillClass}" points="${ptsStr(basePts)}" /></g>`;
+        const distA = `<g transform="rotate(${angle}) scale(${-scale}, ${scale})"><polygon class="${fillClass}" points="${ptsStr(basePts)}" /></g>`;
+        const distB = `<g transform="rotate(${angle}) scale(${scale})"><polygon class="${fillClass}" points="${ptsStr(basePts.map((p, idx) => (idx === 1 || idx === 2) ? [p[0] - 12, p[1]] : p))}" /></g>`;
+        const distC = `<g transform="rotate(${angle}) scale(${scale})"><polygon class="${fillClass}" points="${ptsStr(basePts.map((p, idx) => idx === 6 ? [-24, 24] : [p[0] * 1.15, p[1] * 0.88]))}" /></g>`;
+        return { domain_code: "FC", domain_name: "Form Constancy", trial_type: trialType, item_id: itemId, difficulty_tier: tier, target_position: targetSlot, prompt: "Identify the matching form despite changes in size, rotation, or surface fill (ignore mirror flips).", target: svgBox(160, targetInner), options: arrangeOptions(svgBox(140, correctInner), [{ svg: svgBox(140, distA), errorType: "CHIRAL_MIRROR" }, { svg: svgBox(140, distB), errorType: "PROPORTION_FOIL" }, { svg: svgBox(140, distC), errorType: "ASPECT_CORNER_FOIL" }], targetSlot) };
+      }
+      for (let p = 0; p < 3; p++) items.push(createFcTrial("PRACTICE", `FC_P${p + 1}`, "EASY", ((p + 2) % 4) + 1));
+      for (let i = 0; i < 12; i++) items.push(createFcTrial("SCORED", `FC_${String(i + 1).padStart(2, "0")}`, tierForIndex(i), ((i * 3 + 3) % 4) + 1));
+      return items;
+    }
+
+    function buildVisualSpatialRelations() {
+      const rng = mulberry32(404); const items = [];
+      function renderConstellation(cfg) {
+        let out = cfg.hasFrame ? `<polyline class="stim" points="-40,-40 -40,40 40,40" />` : "";
+        out += `<circle class="dot" cx="${cfg.dot1[0]}" cy="${cfg.dot1[1]}" r="5.5" />`;
+        out += `<g transform="translate(${cfg.arrowPos[0]}, ${cfg.arrowPos[1]}) rotate(${cfg.arrowRot})"><line class="stim" x1="0" y1="16" x2="0" y2="-16" /><polyline class="stim" points="-8,-6 0,-16 8,-6" /></g>`;
+        out += `<circle class="stim" cx="${cfg.ring[0]}" cy="${cfg.ring[1]}" r="6.5" />`;
+        if (cfg.hasHook) out += `<g transform="translate(${cfg.hookPos[0]}, ${cfg.hookPos[1]}) rotate(${cfg.hookRot})"><polyline class="stim" points="-8,-8 -8,8 8,8" /></g>`;
+        return out;
+      }
+      function createVsrTrial(trialType, itemId, tier, targetSlot) {
+        const arrowAngles = [0, 90, 180, 270];
+        const cfg = { hasFrame: tier !== "HARD", dot1: [-20, -20], arrowPos: [4, 2], arrowRot: arrowAngles[Math.floor(rng() * 4)], ring: [26, 22], hasHook: tier !== "EASY", hookPos: [24, -22], hookRot: arrowAngles[Math.floor(rng() * 4)] };
+        const targetInner = renderConstellation(cfg);
+        const distA = `<g transform="scale(-1, 1)">${targetInner}</g>`;
+        const distB = renderConstellation({ ...cfg, dot1: [-20, 22] });
+        const distC = renderConstellation(tier === "EASY" ? { ...cfg, arrowRot: (cfg.arrowRot + 180) % 360 } : { ...cfg, hookRot: (cfg.hookRot + 180) % 360 });
+        return { domain_code: "VSR", domain_name: "Visual Spatial Relations", trial_type: trialType, item_id: itemId, difficulty_tier: tier, target_position: targetSlot, prompt: "Select the spatial arrangement matching all relative positions and element orientations.", target: svgBox(160, targetInner), options: arrangeOptions(svgBox(140, targetInner), [{ svg: svgBox(140, distA), errorType: "MIRROR_REVERSAL" }, { svg: svgBox(140, distB), errorType: "RELATIVE_POSITION" }, { svg: svgBox(140, distC), errorType: "ORIENTATION_FLIP" }], targetSlot) };
+      }
+      for (let p = 0; p < 3; p++) items.push(createVsrTrial("PRACTICE", `VSR_P${p + 1}`, "EASY", ((p + 3) % 4) + 1));
+      for (let i = 0; i < 12; i++) items.push(createVsrTrial("SCORED", `VSR_${String(i + 1).padStart(2, "0")}`, tierForIndex(i), ((i * 3) % 4) + 1));
+      return items;
+    }
+
+    const ALL_TRIALS = [...buildVisualDiscrimination(), ...buildFigureGround(), ...buildFormConstancy(), ...buildVisualSpatialRelations()];
+    const FIXATION_MS = 500, TIMEOUT_MS = 15000, PRACTICE_FEEDBACK_MS = 1000, ITI_MS = 750;
+    let state = { participantId: "P001", sessionType: "MAIN_STUDY", activeTrials: [], currentIndex: 0, phase: "SETUP", stimulusOnsetMs: 0, logs: [], timers: [], rafId: null };
+    function clearTimers() { state.timers.forEach(id => clearTimeout(id)); state.timers = []; if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; } document.getElementById("timer-bar").style.width = "100%"; }
+    function schedule(fn, ms) { const id = setTimeout(fn, ms); state.timers.push(id); return id; }
+    function updateHud() { document.querySelector("#hud-participant strong").textContent = state.participantId || "—"; const total = state.activeTrials.length; const done = Math.min(state.currentIndex, total); document.querySelector("#hud-progress strong").textContent = `${done} / ${total}`; }
+    function resetToSetup() { clearTimers(); state.phase = "SETUP"; state.currentIndex = 0; state.logs = []; updateHud(); renderSetup(); }
+    function renderSetup() {
+      document.getElementById("stage").innerHTML = `<div class="panel"><h2>Computer-Based VPS Assessment (Researcher-Developed)</h2><p style="color: var(--muted); line-height: 1.5; margin-bottom: 10px;">Full 48-item non-motor visual perceptual protocol evaluating four constructs (12 scored items per domain across Easy, Moderate, and Hard tiers):</p><div class="domain-pills"><span class="pill">1. Visual Discrimination (12 items)</span><span class="pill">2. Figure-Ground Perception (12 items)</span><span class="pill">3. Form Constancy (12 items)</span><span class="pill">4. Visual Spatial Relations (12 items)</span></div><div class="form-grid"><div class="field"><label for="inp-pid">Participant ID</label><input id="inp-pid" type="text" value="${state.participantId}" /></div><div class="field"><label for="sel-session">Session Mode</label><select id="sel-session"><option value="MAIN_STUDY" ${state.sessionType === "MAIN_STUDY" ? "selected" : ""}>Main Study</option><option value="PILOT" ${state.sessionType === "PILOT" ? "selected" : ""}>Pilot / Calibration</option></select></div><div class="field"><label for="sel-scope">Administration Scope</label><select id="sel-scope"><option value="FULL_WITH_PRACTICE">Full Battery + Practice (60 trials)</option><option value="SCORED_48">Full Scored Battery Only (48 trials)</option><option value="VD_ONLY">Domain 1: Visual Discrimination</option><option value="FG_ONLY">Domain 2: Figure-Ground Perception</option><option value="FC_ONLY">Domain 3: Form Constancy</option><option value="VSR_ONLY">Domain 4: Visual Spatial Relations</option></select></div></div><div class="note-box"><strong>Standardized Timing &amp; Controls:</strong> 500 ms fixation cross → up to 15,000 ms response window (keys <code>1</code>–<code>4</code> or click) → 750 ms inter-trial interval.</div><div class="actions" style="margin-top: 20px;"><button class="btn" onclick="startAssessment()">Start Assessment</button></div></div>`;
+    }
+    function startAssessment() {
+      clearTimers(); state.participantId = document.getElementById("inp-pid").value.trim() || "P001"; state.sessionType = document.getElementById("sel-session").value; const scope = document.getElementById("sel-scope").value;
+      if (scope === "SCORED_48") state.activeTrials = ALL_TRIALS.filter(t => t.trial_type === "SCORED");
+      else if (scope === "VD_ONLY") state.activeTrials = ALL_TRIALS.filter(t => t.domain_code === "VD");
+      else if (scope === "FG_ONLY") state.activeTrials = ALL_TRIALS.filter(t => t.domain_code === "FG");
+      else if (scope === "FC_ONLY") state.activeTrials = ALL_TRIALS.filter(t => t.domain_code === "FC");
+      else if (scope === "VSR_ONLY") state.activeTrials = ALL_TRIALS.filter(t => t.domain_code === "VSR");
+      else state.activeTrials = ALL_TRIALS.slice();
+      state.currentIndex = 0; state.logs = []; updateHud(); runFixation();
+    }
+    function runFixation() { if (state.currentIndex >= state.activeTrials.length) { renderSummary(); return; } state.phase = "FIXATION"; updateHud(); document.getElementById("stage").innerHTML = `<div class="fixation">+</div>`; schedule(runStimulus, FIXATION_MS); }
+    function runStimulus() {
+      const trial = state.activeTrials[state.currentIndex]; state.phase = "STIMULUS"; state.stimulusOnsetMs = performance.now();
+      const optionsHtml = trial.options.map((opt, idx) => `<div class="option-wrap"><button class="option-card" data-slot="${idx+1}" onclick="handleResponse(${idx+1})">${opt.svg}</button><span class="option-key">${idx+1}</span></div>`).join("");
+      document.getElementById("stage").innerHTML = `<div class="trial-canvas"><div class="trial-meta"><span><strong>${trial.domain_name}</strong> (${trial.item_id} · ${trial.difficulty_tier})</span><span>${trial.trial_type === "PRACTICE" ? `<span class="practice-badge">PRACTICE</span>` : `Trial ${state.currentIndex + 1} of ${state.activeTrials.length}`}</span></div><div style="font-size: 15px; color: var(--muted); text-align: center;">${trial.prompt}</div><div class="target-box">${trial.target}</div><div class="options-row">${optionsHtml}</div></div>`;
+      const start = state.stimulusOnsetMs;
+      function tick() { if (state.phase !== "STIMULUS") return; const elapsed = performance.now() - start; const remainingPct = Math.max(0, 100 - (elapsed / TIMEOUT_MS) * 100); document.getElementById("timer-bar").style.width = `${remainingPct}%`; if (elapsed >= TIMEOUT_MS) { handleResponse(0); return; } state.rafId = requestAnimationFrame(tick); }
+      state.rafId = requestAnimationFrame(tick);
+    }
+    function handleResponse(selectedOption) {
+      if (state.phase !== "STIMULUS") return; clearTimers(); const rtMs = Math.round(performance.now() - state.stimulusOnsetMs); const trial = state.activeTrials[state.currentIndex]; const isCorrect = selectedOption === trial.target_position ? 1 : 0;
+      let distractorErrorType = selectedOption === 0 ? "TIMEOUT" : (!isCorrect ? (trial.options[selectedOption - 1]?.errorType || "INCORRECT") : "NONE");
+      state.logs.push({ participant_id: state.participantId, session_type: state.sessionType, domain_code: trial.domain_code, trial_type: trial.trial_type, item_id: trial.item_id, difficulty_tier: trial.difficulty_tier, target_position: trial.target_position, selected_option: selectedOption, distractor_error_type: distractorErrorType, accuracy: isCorrect, rt_ms: rtMs });
+      state.currentIndex += 1; updateHud();
+      if (trial.trial_type === "PRACTICE") { state.phase = "FEEDBACK"; const label = selectedOption === 0 ? "Time expired" : (isCorrect ? "Correct" : `Incorrect (Target was Option ${trial.target_position})`); document.getElementById("stage").innerHTML = `<div class="feedback-banner ${isCorrect ? "feedback-ok" : "feedback-err"}">${label} · ${rtMs} ms</div>`; schedule(runITI, PRACTICE_FEEDBACK_MS); } else { runITI(); }
+    }
+    function runITI() { state.phase = "ITI"; document.getElementById("stage").innerHTML = ""; schedule(runFixation, ITI_MS); }
+    function median(arr) { if (!arr.length) return 0; const sorted = arr.slice().sort((a, b) => a - b); const mid = Math.floor(sorted.length / 2); return sorted.length % 2 !== 0 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2); }
+    function renderSummary() {
+      state.phase = "SUMMARY"; clearTimers(); updateHud();
+      const scoredLogs = state.logs.filter(r => r.trial_type === "SCORED");
+      const domains = [{ code: "VD", name: "Visual Discrimination" }, { code: "FG", name: "Figure-Ground Perception" }, { code: "FC", name: "Form Constancy" }, { code: "VSR", name: "Visual Spatial Relations" }];
+      const rowsHtml = domains.map(d => { const items = scoredLogs.filter(r => r.domain_code === d.code); const n = items.length; const correct = items.reduce((s, r) => s + r.accuracy, 0); const pct = n ? ((correct / n) * 100).toFixed(1) : "0.0"; const medRt = median(items.map(r => r.rt_ms)); const tierBreakdown = ["EASY", "MODERATE", "HARD"].map(t => { const tItems = items.filter(r => r.difficulty_tier === t); return `${t[0]}:${tItems.reduce((s, r) => s + r.accuracy, 0)}/${tItems.length}`; }).join(" · "); return `<tr><td><strong>${d.name}</strong> (${d.code})</td><td>${correct} / ${n}</td><td>${pct}%</td><td>${tierBreakdown}</td><td>${medRt} ms</td></tr>`; }).join("");
+      const totalCorrect = scoredLogs.reduce((s, r) => s + r.accuracy, 0); const totalN = scoredLogs.length; const overallPct = totalN ? ((totalCorrect / totalN) * 100).toFixed(1) : "0.0"; const overallMedRt = median(scoredLogs.map(r => r.rt_ms));
+      document.getElementById("stage").innerHTML = `<div class="panel"><h2>Assessment Complete — Four-Domain Psychometric Summary</h2><p style="color: var(--muted); margin-bottom: 6px;">Participant: <strong>${state.participantId}</strong> · Total Scored: <strong>${totalCorrect}/${totalN} (${overallPct}%)</strong> · Overall Median RT: <strong>${overallMedRt} ms</strong></p><table><thead><tr><th>VPS Domain</th><th>Raw Score</th><th>Accuracy</th><th>Tier Split (E/M/H)</th><th>Median RT</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="actions"><button class="btn" onclick="exportCsv()">Download Trial Log (.csv)</button><button class="btn secondary" onclick="resetToSetup()">New Participant</button></div></div>`;
+    }
+    function exportCsv() {
+      const headers = ["participant_id", "session_type", "domain_code", "trial_type", "item_id", "difficulty_tier", "target_position", "selected_option", "distractor_error_type", "accuracy", "rt_ms"];
+      const escape = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.join(","), ...state.logs.map(row => headers.map(h => escape(row[h])).join(","))];
+      const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `vps_assessment_48items_${state.participantId}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+    document.addEventListener("keydown", e => { if (state.phase === "STIMULUS" && ["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); handleResponse(Number(e.key)); } });
+    renderSetup();
+  </script>
+</body>
+</html>

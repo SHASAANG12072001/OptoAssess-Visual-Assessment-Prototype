@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1D4ED8"/>
+  <!-- Outer clinical aperture ring -->
+  <circle cx="256" cy="256" r="156" fill="none" stroke="#FFFFFF" stroke-width="26" opacity="0.96"/>
+  <!-- Cardinal calibration ticks -->
+  <line x1="256" y1="68" x2="256" y2="112" stroke="#93C5FD" stroke-width="22" stroke-linecap="round"/>
+  <line x1="256" y1="400" x2="256" y2="444" stroke="#93C5FD" stroke-width="22" stroke-linecap="round"/>
+  <line x1="68" y1="256" x2="112" y2="256" stroke="#93C5FD" stroke-width="22" stroke-linecap="round"/>
+  <line x1="400" y1="256" x2="444" y2="256" stroke="#93C5FD" stroke-width="22" stroke-linecap="round"/>
+  <!-- Central fixation cross (+) -->
+  <line x1="256" y1="184" x2="256" y2="328" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round"/>
+  <line x1="184" y1="256" x2="328" y2="256" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round"/>
+</svg>
